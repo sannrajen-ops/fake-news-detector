@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+.DS_Store
+# Large real datasets (download separately, see README)
+data/*.csv
+!data/sample_news.csv

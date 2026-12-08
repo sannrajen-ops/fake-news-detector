@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fake News Detector</title>
+  <style>
+    :root { --ink:#1d2433; --muted:#5b6478; --line:#e3e6ee; --real:#1f8a5b; --fake:#c2353b; --accent:#2f5bd3; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:#f6f7fb; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { margin: 0 0 4px; font-size: 1.8rem; }
+    p.sub { margin: 0 0 24px; color: var(--muted); }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+    textarea { width:100%; min-height:170px; padding:12px; font:inherit; border:1px solid var(--line); border-radius:8px; resize:vertical; }
+    button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:11px 20px; font:inherit; font-weight:600; cursor:pointer; margin-top:12px; }
+    .examples button { background:#eef1f9; color:var(--ink); font-weight:500; padding:8px 12px; margin:6px 6px 0 0; }
+    .verdict { font-size:1.6rem; font-weight:700; }
+    .REAL { color: var(--real); } .FAKE { color: var(--fake); }
+    .bar { height:12px; background:#eef1f9; border-radius:6px; overflow:hidden; margin:10px 0 4px; }
+    .bar span { display:block; height:100%; background:var(--fake); }
+    .chips span { display:inline-block; padding:4px 10px; border-radius:999px; margin:4px 6px 0 0; font-size:.9rem; }
+    .chips .FAKE { background:#fbe9ea; } .chips .REAL { background:#e6f4ed; }
+    .note { font-size:.85rem; color:var(--muted); }
+    .err { color: var(--fake); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Fake News Detector</h1>
+  <p class="sub">Paste a headline or article. An AI model trained on labelled news estimates whether it looks real or fake.</p>
+
+  <form method="post" class="card">
+    <label for="text"><strong>News text</strong></label>
+    <textarea id="text" name="text" placeholder="Paste the article here…">{{ text }}</textarea>
+    <button type="submit">Check this news</button>
+    <div class="examples"><span class="note">Try an example:</span><br>
+      {% for ex in examples %}
+        <button type="button" onclick="document.getElementById('text').value = this.dataset.t" data-t="{{ ex }}">Example {{ loop.index }}</button>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if error %}<div class="card err">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <div class="card">
+    <div class="verdict {{ result.label }}">{{ "Likely FAKE" if result.label == "FAKE" else "Likely REAL" }}</div>
+    <div class="note">Confidence: {{ (result.confidence * 100) | round(1) }}%</div>
+    <div class="bar"><span style="width: {{ (result.fake_probability * 100) | round(1) }}%"></span></div>
+    <div class="note">Probability fake: {{ (result.fake_probability * 100) | round(1) }}%</div>
+    {% if result.reasons %}
+    <p><strong>Why?</strong> Words that influenced the decision:</p>
+    <div class="chips">
+      {% for r in result.reasons %}<span class="{{ r.direction }}">{{ r.word }} → {{ r.direction }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <p class="note">This is a decision-support tool, not a final verdict. Always verify important news with trusted sources.</p>
+</main>
+</body>
+</html>

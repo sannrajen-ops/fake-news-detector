@@ -1,0 +1,84 @@
+{
+  "dataset": "sample_news.csv",
+  "n_articles": 2400,
+  "n_train": 1920,
+  "n_test": 480,
+  "deployed_model": "Logistic Regression",
+  "accuracy": 0.9542,
+  "precision_fake": 0.962,
+  "recall_fake": 0.9461,
+  "f1_fake": 0.954,
+  "confusion_matrix": {
+    "labels": [
+      "REAL",
+      "FAKE"
+    ],
+    "matrix": [
+      [
+        230,
+        9
+      ],
+      [
+        13,
+        228
+      ]
+    ]
+  },
+  "model_comparison": {
+    "Logistic Regression": {
+      "cv_f1_mean": 0.9437,
+      "cv_f1_std": 0.0097,
+      "test_accuracy": 0.9542,
+      "test_f1_macro": 0.9542,
+      "train_seconds": 0.56
+    },
+    "Naive Bayes": {
+      "cv_f1_mean": 0.9437,
+      "cv_f1_std": 0.0097,
+      "test_accuracy": 0.9542,
+      "test_f1_macro": 0.9542,
+      "train_seconds": 0.53
+    },
+    "Linear SVM": {
+      "cv_f1_mean": 0.9437,
+      "cv_f1_std": 0.0097,
+      "test_accuracy": 0.9542,
+      "test_f1_macro": 0.9542,
+      "train_seconds": 0.59
+    },
+    "Passive Aggressive": {
+      "cv_f1_mean": 0.8958,
+      "cv_f1_std": 0.0099,
+      "test_accuracy": 0.8854,
+      "test_f1_macro": 0.8854,
+      "train_seconds": 0.59
+    }
+  },
+  "report": {
+    "FAKE": {
+      "precision": 0.9620253164556962,
+      "recall": 0.946058091286307,
+      "f1-score": 0.9539748953974896,
+      "support": 241.0
+    },
+    "REAL": {
+      "precision": 0.9465020576131687,
+      "recall": 0.9623430962343096,
+      "f1-score": 0.9543568464730291,
+      "support": 239.0
+    },
+    "accuracy": 0.9541666666666667,
+    "macro avg": {
+      "precision": 0.9542636870344325,
+      "recall": 0.9542005937603083,
+      "f1-score": 0.9541658709352594,
+      "support": 480.0
+    },
+    "weighted avg": {
+      "precision": 0.9542960271570211,
+      "recall": 0.9541666666666667,
+      "f1-score": 0.954165075203852,
+      "support": 480.0
+    }
+  }
+}
