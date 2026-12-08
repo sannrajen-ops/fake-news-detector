@@ -2,6 +2,8 @@
 
 **MBA Capstone Project · Artificial Intelligence & Business Analytics**
 
+🔗 Repo: https://github.com/sannrajen-ops/fake-news-detector
+
 A working machine-learning model that reads a news headline or article and estimates whether it is **real or fake**. It also explains *which words* drove the decision. It ships with a web app and a JSON API, so a newsroom, a brand-safety team or a fact-checking desk could plug it into its workflow.
 
 ![Model comparison](reports/figures/model_comparison.png)
@@ -53,7 +55,7 @@ News text ──► Cleaning ──► TF-IDF features ──► Logistic Regres
 ## 4. Run it yourself
 
 ```bash
-git clone https://github.com/<your-username>/fake-news-detector.git
+git clone https://github.com/sannrajen-ops/fake-news-detector.git
 cd fake-news-detector
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
