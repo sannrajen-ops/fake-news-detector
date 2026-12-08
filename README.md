@@ -6,6 +6,8 @@
 
 🔗 Repo: https://github.com/sannrajen-ops/fake-news-detector
 
+🚀 **Live demo:** https://sannrajen-ops.github.io/fake-news-detector/ (runs in any browser, phone included, with no install)
+
 A working machine-learning model that reads a news headline or article and estimates whether it is **real or fake**. It also explains *which words* drove the decision. It ships with a web app and a JSON API, so a newsroom, a brand-safety team or a fact-checking desk could plug it into its workflow.
 
 ![Model comparison](reports/figures/model_comparison.png)
@@ -79,6 +81,16 @@ curl -X POST http://127.0.0.1:5000/api/predict \
 pytest -q                    # 6 automated tests
 ```
 
+### Live web demo (GitHub Pages)
+
+`docs/index.html` is a self-contained web page that runs the **same trained model** in the browser. Its predictions match the Python model on all 303 test texts checked. Rebuild it after retraining:
+
+```bash
+python src/train.py && python web/build.py
+```
+
+To host it for free: repo **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `docs` → Save**.
+
 ## 5. Using a real dataset (recommended for final results)
 
 1. Download a labelled dataset. Good options:
@@ -97,6 +109,8 @@ pytest -q                    # 6 automated tests
 ```
 fake-news-detector/
 ├── app/                  Flask web app + HTML template
+├── docs/                 live browser demo (GitHub Pages)
+├── web/                  builds the browser demo from the trained model
 ├── data/                 sample dataset + generator script
 ├── models/               trained model (fake_news_model.joblib)
 ├── reports/              metrics.json + figures/

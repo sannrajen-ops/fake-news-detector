@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake News Detector – Live Demo</title>
+<meta name="claude:search" content="A live fake news checker. Paste a headline or message and an AI text classifier rates how likely it is to be fake, with a probability bar and the words that drove the decision. Includes one-tap examples and a summary of the model's test accuracy. Also known as a misinformation detector or news credibility checker.">
+<style>
+  :root { --ink:#14213D; --body:#3D4A5C; --muted:#6B7688; --line:#E3E1DA; --bg:#F7F6F2; --card:#FFFFFF;
+          --fake:#C2412A; --fake-bg:#FCE7DF; --real:#1F7A5C; --real-bg:#DDEFEA; --accent:#E4572E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--body); }
+  header { background:var(--ink); color:#F7F6F2; padding:28px 20px 32px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  .eyebrow { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#F08A6C; font-weight:700; }
+  h1 { margin:8px 0 6px; font-size:30px; line-height:1.15; }
+  header p { margin:0; color:#C9D3E3; line-height:1.5; }
+  main { padding:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  label { font-weight:600; color:var(--ink); display:block; margin-bottom:8px; }
+  textarea { width:100%; min-height:150px; padding:12px; font:inherit; font-size:16px; border:1px solid var(--line); border-radius:10px; resize:vertical; color:var(--ink); background:#FCFCFA; }
+  textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  button { font:inherit; border:0; border-radius:10px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; font-weight:700; padding:12px 22px; font-size:16px; }
+  .primary:active { transform:translateY(1px); }
+  .ghost { background:#EEF0F4; color:var(--ink); padding:9px 12px; font-size:14px; }
+  .note { font-size:13px; color:var(--muted); }
+  .verdict { font-size:28px; font-weight:800; margin:0; }
+  .FAKE { color:var(--fake); } .REAL { color:var(--real); }
+  .meter { height:14px; border-radius:7px; overflow:hidden; background:var(--real-bg); margin:14px 0 6px; position:relative; }
+  .meter span { display:block; height:100%; background:var(--fake); transition:width .5s ease; }
+  .meter i { position:absolute; left:50%; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.5; }
+  .scale { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { padding:6px 12px; border-radius:999px; font-size:14px; }
+  .chip.FAKE { background:var(--fake-bg); color:#8A2A10; } .chip.REAL { background:var(--real-bg); color:#135E54; }
+  .hidden { display:none; }
+  .warn { background:#FFF6E0; border-color:#F2DFA8; color:#6B5300; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:8px 4px; border-bottom:1px solid var(--line); }
+  td:last-child { text-align:right; font-weight:700; color:var(--ink); }
+  h2 { font-size:18px; color:var(--ink); margin:0 0 10px; }
+  footer { text-align:center; font-size:13px; color:var(--muted); padding:8px 20px 32px; line-height:1.6; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">MBA Capstone · Live AI model</div>
+  <h1>Fake News Detector</h1>
+  <p>Paste a headline or news message. The trained AI model estimates how likely it is to be fake and shows the words that drove its decision.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="card">
+    <label for="text">News text</label>
+    <textarea id="text" placeholder="Paste a headline, article or WhatsApp forward here…"></textarea>
+    <div class="row">
+      <button class="primary" id="check">Check this news</button>
+      <span class="note">Runs entirely in your browser. Nothing is sent anywhere.</span>
+    </div>
+    <div class="row">
+      <span class="note">Try:</span>
+      <button class="ghost" data-ex="0">Official report</button>
+      <button class="ghost" data-ex="1">Viral forward</button>
+      <button class="ghost" data-ex="2">Tricky case</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="error"></div>
+
+  <div class="card hidden" id="result">
+    <p class="verdict" id="verdict"></p>
+    <div class="note" id="conf"></div>
+    <div class="meter"><span id="bar" style="width:0"></span><i></i></div>
+    <div class="scale"><span>Looks real</span><span>50%</span><span>Looks fake</span></div>
+    <p style="margin:16px 0 0"><b style="color:var(--ink)">Why?</b> Words that influenced the decision:</p>
+    <div class="chips" id="chips"></div>
+    <p class="note" id="lowinfo"></p>
+  </div>
+
+  <div class="card">
+    <h2>About the model</h2>
+    <table>
+      <tr><td>Algorithm</td><td>TF-IDF + Logistic Regression</td></tr>
+      <tr><td>Test accuracy (480 unseen articles)</td><td>95.4%</td></tr>
+      <tr><td>Precision on fake news</td><td>96.2%</td></tr>
+      <tr><td>Recall on fake news</td><td>94.6%</td></tr>
+      <tr><td>Vocabulary learned</td><td>__VOCAB__ words &amp; phrases</td></tr>
+    </table>
+    <p class="note" style="margin-bottom:0">Trained on the project's sample dataset of 2,400 labelled English news articles. The model judges writing style, not factual truth. Use it to prioritise what to verify, not as a final verdict.</p>
+  </div>
+</main>
+
+<footer>
+  N.R. Sanjana · Reg. No. 122501025 · Saveetha School of Management<br>
+  Source code: <a href="https://github.com/sannrajen-ops/fake-news-detector">github.com/sannrajen-ops/fake-news-detector</a>
+</footer>
+
+<script>
+const MODEL = __MODEL__;
+__PREDICTOR__
+const predict = makePredictor(MODEL);
+const EXAMPLES = [
+  "The Reserve Bank of India said on Friday that inflation eased by 0.4 percent compared with last month, according to an official statement released in Mumbai. Economists said the figures were in line with estimates.",
+  "SHOCKING: banks will freeze all accounts from tomorrow! The mainstream media will never tell you this. Insiders reveal the secret plan. Forward to everyone before it gets deleted!!!",
+  "Officials in Chennai reportedly confirmed that the government will give every citizen free money from next month, according to a message circulating on WhatsApp. No date has been announced."
+];
+const $ = id => document.getElementById(id);
+function run() {
+  const text = $("text").value;
+  $("error").classList.add("hidden");
+  try {
+    const r = predict(text);
+    $("result").classList.remove("hidden");
+    $("verdict").textContent = r.label === "FAKE" ? "Likely FAKE" : "Likely REAL";
+    $("verdict").className = "verdict " + r.label;
+    $("conf").textContent = "Confidence " + (r.confidence * 100).toFixed(1) + "% · Probability of being fake " + (r.fake_probability * 100).toFixed(1) + "%";
+    $("bar").style.width = (r.fake_probability * 100).toFixed(1) + "%";
+    $("chips").innerHTML = "";
+    r.reasons.forEach(x => {
+      const s = document.createElement("span");
+      s.className = "chip " + x.direction;
+      s.textContent = x.word + " → " + x.direction;
+      $("chips").appendChild(s);
+    });
+    $("lowinfo").textContent = r.known_words < 3
+      ? "Few words in this text are known to the model, so this result is unreliable. Try a longer passage."
+      : "";
+    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (e) {
+    $("result").classList.add("hidden");
+    $("error").className = "card warn";
+    $("error").textContent = e.message;
+  }
+}
+$("check").addEventListener("click", run);
+document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+  $("text").value = EXAMPLES[+b.dataset.ex]; run();
+}));
+</script>
+</body>
+</html>
