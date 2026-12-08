@@ -27,27 +27,34 @@ from preprocess import clean_text  # noqa: E402
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "fake_news_model.joblib"
 
 
+# ======================================================================
+# FUNCTION: load_model(path)
+# ----------------------------------------------------------------------
+# Load the trained model file. Raises a helpful error if it's missing.
+# ======================================================================
 @lru_cache(maxsize=1)   # load the model from disk only once, then reuse it (faster)
 def load_model(path: str = str(MODEL_PATH)):
-    """Load the trained model file. Raises a helpful error if it's missing."""
     if not Path(path).exists():
         raise FileNotFoundError("Model not found. Run: python src/train.py")
     return joblib.load(path)
 
 
+# ======================================================================
+# FUNCTION: predict(text, top_n)
+# ----------------------------------------------------------------------
+# Classify one piece of news text.
+#
+# Returns a dictionary like:
+#     {
+#       "label": "FAKE",               # the verdict
+#       "fake_probability": 0.905,     # 0 = surely real, 1 = surely fake
+#       "confidence": 0.905,           # how sure the model is of its verdict
+#       "reasons": [                   # words that influenced the decision
+#           {"word": "forward", "direction": "FAKE", "weight": 0.21}, ...
+#       ]
+#     }
+# ======================================================================
 def predict(text: str, top_n: int = 6) -> dict:
-    """Classify one piece of news text.
-
-    Returns a dictionary like:
-        {
-          "label": "FAKE",               # the verdict
-          "fake_probability": 0.905,     # 0 = surely real, 1 = surely fake
-          "confidence": 0.905,           # how sure the model is of its verdict
-          "reasons": [                   # words that influenced the decision
-              {"word": "forward", "direction": "FAKE", "weight": 0.21}, ...
-          ]
-        }
-    """
     model = load_model()
 
     # Clean the text the SAME way as during training (very important!)

@@ -70,19 +70,26 @@ HARD_FAKE = [
 ]
 
 
+# ======================================================================
+# FUNCTION: fill(template)
+# ----------------------------------------------------------------------
+# Fill a sentence template with random organisations, cities, days, topics and numbers.
+# ======================================================================
 def fill(template):
-    """Fill a sentence template with random organisations, cities, days, topics and numbers."""
     topic = random.choice(TOPICS)
     return template.format(org=random.choice(ORGS), city=random.choice(CITIES), day=random.choice(DAYS),
                            topic=topic, topic_cap=topic[0].upper() + topic[1:], num=random.choice(NUMS))
 
 
+# ======================================================================
+# FUNCTION: make_article(label)
+# ----------------------------------------------------------------------
+# Build one article (headline + 2-4 sentences) in a REAL or FAKE writing style.
+#
+# About 15% of articles also draw from the HARD_* templates, and 10% get a headline
+# in the opposite style, so the model must learn from the whole text, not one cue.
+# ======================================================================
 def make_article(label):
-    """Build one article (headline + 2-4 sentences) in a REAL or FAKE writing style.
-
-    About 15% of articles also draw from the HARD_* templates, and 10% get a headline
-    in the opposite style, so the model must learn from the whole text, not one cue.
-    """
     if label == "REAL":
         title = fill(random.choice(REAL_TITLES))
         pool = REAL_BODIES + (HARD_REAL if random.random() < 0.15 else [])
@@ -96,8 +103,12 @@ def make_article(label):
     return title, body
 
 
+# ======================================================================
+# FUNCTION: main(n, noise, out)
+# ----------------------------------------------------------------------
+# Write n articles (half REAL, half FAKE) to a CSV, flipping `noise` share of labels.
+# ======================================================================
 def main(n=2400, noise=0.06, out="data/sample_news.csv"):
-    """Write n articles (half REAL, half FAKE) to a CSV, flipping `noise` share of labels."""
     rows = []
     for i in range(n):
         label = "REAL" if i % 2 == 0 else "FAKE"

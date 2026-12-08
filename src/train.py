@@ -43,24 +43,27 @@ from preprocess import load_dataset, normalise_labels  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# ======================================================================
+# FUNCTION: make_vectorizer()
+# ----------------------------------------------------------------------
+# Create the TF-IDF vectorizer, which turns text into numbers.
+#
+# TF-IDF = Term Frequency x Inverse Document Frequency.
+#   - A word that appears often in ONE article gets a higher score (TF).
+#   - A word that appears in almost EVERY article (like "the") gets a lower
+#     score (IDF), because it doesn't help tell articles apart.
+#
+# Settings:
+#   ngram_range=(1, 2)    use single words AND two-word phrases,
+#                         e.g. "secret" and "secret plan"
+#   min_df=5              ignore words seen in fewer than 5 articles (too rare to trust)
+#   max_df=0.9            ignore words in more than 90% of articles (too common)
+#   sublinear_tf=True     use 1 + log(count), so a word repeated 10 times
+#                         doesn't count 10x more than a word used once
+#   stop_words="english"  drop filler words like "the", "is", "and"
+#   max_features=50000    keep at most 50,000 words/phrases
+# ======================================================================
 def make_vectorizer():
-    """Create the TF-IDF vectorizer, which turns text into numbers.
-
-    TF-IDF = Term Frequency x Inverse Document Frequency.
-      - A word that appears often in ONE article gets a higher score (TF).
-      - A word that appears in almost EVERY article (like "the") gets a lower
-        score (IDF), because it doesn't help tell articles apart.
-
-    Settings:
-      ngram_range=(1, 2)    use single words AND two-word phrases,
-                            e.g. "secret" and "secret plan"
-      min_df=5              ignore words seen in fewer than 5 articles (too rare to trust)
-      max_df=0.9            ignore words in more than 90% of articles (too common)
-      sublinear_tf=True     use 1 + log(count), so a word repeated 10 times
-                            doesn't count 10x more than a word used once
-      stop_words="english"  drop filler words like "the", "is", "and"
-      max_features=50000    keep at most 50,000 words/phrases
-    """
     return TfidfVectorizer(ngram_range=(1, 2), min_df=5, max_df=0.9, sublinear_tf=True,
                            stop_words="english", max_features=50000)
 
@@ -83,6 +86,19 @@ CANDIDATES = {
 DEPLOYED = "Logistic Regression"
 
 
+# ======================================================================
+# FUNCTION: main()
+# ----------------------------------------------------------------------
+# The main training program. Runs the whole process from start to finish:
+#     1. Read the command-line options (which dataset to use).
+#     2. Load and clean the data.
+#     3. Split it into 80% training and 20% test data.
+#     4. Compare 4 algorithms with 5-fold cross-validation.
+#     5. Train the chosen model (Logistic Regression) and measure it.
+#     6. Save the model, metrics.json and the 3 charts.
+# Input : nothing (options come from the command line)
+# Output: files in models/ and reports/
+# ======================================================================
 def main():
     # ---- 1. Read command-line options -------------------------------------
     ap = argparse.ArgumentParser()
@@ -168,8 +184,12 @@ def main():
     print("Saved model to models/fake_news_model.joblib and results to reports/")
 
 
+# ======================================================================
+# FUNCTION: save_figures(model, comparison, cm, labels, folder)
+# ----------------------------------------------------------------------
+# Draw the 3 charts used in the README, report and slides.
+# ======================================================================
 def save_figures(model, comparison, cm, labels, folder):
-    """Draw the 3 charts used in the README, report and slides."""
 
     # --- Chart 1: model comparison (cross-validated F1 score per algorithm) ---
     names = list(comparison)

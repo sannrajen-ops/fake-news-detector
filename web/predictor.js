@@ -20,10 +20,23 @@
  *
  * Tested: matches the Python model's labels on 303/303 test texts.
  */
+// ====================================================================
+// FUNCTION: makePredictor(MODEL)
+// --------------------------------------------------------------------
+// Sets up the model in the browser and returns a ready-to-use predict() function.
+// Input : MODEL -> the learned numbers loaded from web/model.json
+// Output: predict(text) -> checks one piece of news text
+// ====================================================================
 function makePredictor(MODEL) {
   const stop = new Set(MODEL.stop);   // a Set makes "is this a stop word?" checks fast
 
-  // Step 1: clean the text exactly like src/preprocess.py clean_text()
+  // ====================================================================
+  // FUNCTION: cleanText(text)                       (Step 1)
+  // ------------------------------------------------------------------
+  // Cleans text exactly like clean_text() in src/preprocess.py:
+  // lowercase, remove links, remove punctuation (keep "!"), tidy spaces.
+  // Input : raw text      Output: cleaned text
+  // ====================================================================
   function cleanText(text) {
     return String(text).toLowerCase()                 // lowercase
       .replace(/https?:\/\/\S+|www\.\S+/g, " ")       // remove web links
@@ -31,7 +44,17 @@ function makePredictor(MODEL) {
       .replace(/\s+/g, " ").trim();                   // tidy spaces
   }
 
-  // Step 2: turn cleaned text into TF-IDF numbers
+  // ====================================================================
+  // FUNCTION: features(cleaned)                     (Step 2)
+  // ------------------------------------------------------------------
+  // Turns cleaned text into TF-IDF numbers, like TfidfVectorizer in train.py:
+  //   - split into words, drop stop words ("the", "is", ...)
+  //   - count single words AND two-word phrases ("secret plan")
+  //   - score each known word = (1 + log(count)) x idf
+  //   - scale all scores so the text has length 1 (L2 normalisation)
+  // Input : cleaned text
+  // Output: list of [word, score, learned weight] for words the model knows
+  // ====================================================================
   function features(cleaned) {
     // Split into words of 2+ letters (same rule as scikit-learn) and drop stop words
     const tokens = (cleaned.match(/\b\w\w+\b/g) || []).filter(t => !stop.has(t));
@@ -58,7 +81,16 @@ function makePredictor(MODEL) {
     return vec.map(([term, v, w]) => [term, v / norm, w]);
   }
 
-  // Step 3: Logistic Regression -> probability of FAKE, plus the reasons
+  // ====================================================================
+  // FUNCTION: predict(text, topN)                   (Step 3)
+  // ------------------------------------------------------------------
+  // Runs Logistic Regression to give the final verdict:
+  //   score       = intercept + sum(word score x learned weight)
+  //   probability = sigmoid(score) = 1 / (1 + e^-score)   -> between 0 and 1
+  //   label       = FAKE if probability >= 0.5, otherwise REAL
+  // Input : text -> any news text; topN -> how many reason words to return
+  // Output: { label, fake_probability, confidence, reasons, known_words }
+  // ====================================================================
   return function predict(text, topN = 6) {
     const cleaned = cleanText(text);
     if (!cleaned) throw new Error("Please enter some text");

@@ -108,6 +108,14 @@ const EXAMPLES = [
   "Officials in Chennai reportedly confirmed that the government will give every citizen free money from next month, according to a message circulating on WhatsApp. No date has been announced."
 ];
 const $ = id => document.getElementById(id);
+// ====================================================================
+// FUNCTION: run()
+// --------------------------------------------------------------------
+// Called when the user taps "Check this news" or an example button.
+// Reads the text box, calls predict(), then shows the verdict, the
+// probability bar and the "Why?" word chips on the page.
+// If the box is empty, shows an error message instead.
+// ====================================================================
 function run() {
   const text = $("text").value;
   $("error").classList.add("hidden");

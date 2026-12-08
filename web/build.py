@@ -14,6 +14,16 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# ======================================================================
+# FUNCTION: export_model()
+# ----------------------------------------------------------------------
+# Reads the trained Python model and pulls out the numbers the browser needs.
+# For every word/phrase the model knows, it saves:
+#     idf    -> how rare/important the word is (from TF-IDF)
+#     weight -> how strongly the word pushes towards FAKE (+) or REAL (-)
+# Also saves the intercept (starting score) and the stop-word list.
+# Output: a dictionary that becomes web/model.json
+# ======================================================================
 def export_model():
     model = joblib.load(ROOT / "models" / "fake_news_model.joblib")
     vec, clf = model.named_steps["tfidf"], model.named_steps["clf"]
@@ -23,6 +33,17 @@ def export_model():
     return {"terms": terms, "intercept": float(clf.intercept_[0] * sign), "stop": sorted(ENGLISH_STOP_WORDS)}
 
 
+# ======================================================================
+# FUNCTION: main()
+# ----------------------------------------------------------------------
+# Builds the live demo web page (docs/index.html):
+#     1. Exports the model numbers (export_model) to web/model.json.
+#     2. Reads the page design (web/template.html) and the browser
+#        predictor code (web/predictor.js).
+#     3. Pastes the model and predictor into the page, making ONE
+#        self-contained file that works offline and on GitHub Pages.
+# Output: docs/index.html
+# ======================================================================
 def main():
     m = export_model()
     (ROOT / "web" / "model.json").write_text(json.dumps(m, separators=(",", ":")))

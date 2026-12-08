@@ -30,40 +30,46 @@ NON_ALPHA_RE = re.compile(r"[^a-z0-9!\s]")
 SPACE_RE = re.compile(r"\s+")
 
 
+# ======================================================================
+# FUNCTION: clean_text(text)
+# ----------------------------------------------------------------------
+# Clean a piece of news text so the model sees consistent words.
+#
+# Steps:
+#     1. Convert everything to lowercase ("SHOCKING" -> "shocking").
+#     2. Remove web links (they are different in every article and add noise).
+#     3. Replace punctuation and symbols with spaces (but keep "!").
+#     4. Collapse repeated spaces into a single space and trim the ends.
+#
+# Example:
+#     >>> clean_text("Visit https://x.com NOW!!")
+#     'visit now!!'
+# ======================================================================
 def clean_text(text: str) -> str:
-    """Clean a piece of news text so the model sees consistent words.
-
-    Steps:
-        1. Convert everything to lowercase ("SHOCKING" -> "shocking").
-        2. Remove web links (they are different in every article and add noise).
-        3. Replace punctuation and symbols with spaces (but keep "!").
-        4. Collapse repeated spaces into a single space and trim the ends.
-
-    Example:
-        >>> clean_text("Visit https://x.com NOW!!")
-        'visit now!!'
-    """
     text = str(text).lower()            # step 1: lowercase
     text = URL_RE.sub(" ", text)        # step 2: remove links
     text = NON_ALPHA_RE.sub(" ", text)  # step 3: remove punctuation (keep "!")
     return SPACE_RE.sub(" ", text).strip()  # step 4: tidy spaces
 
 
+# ======================================================================
+# FUNCTION: load_dataset(path)
+# ----------------------------------------------------------------------
+# Load a CSV file of labelled news articles and return a clean table.
+#
+# The CSV must have:
+#     - a 'label' column (REAL/FAKE, real/fake, or 1/0), and
+#     - a 'title' column and/or a 'text' column.
+#
+# Column names are matched without caring about capital letters, so
+# 'Title', 'TEXT' and 'Label' also work. This lets the same code read the
+# project's sample data AND public datasets such as WELFake or ISOT.
+#
+# Returns a table with two columns:
+#     content -> title + text, cleaned
+#     label   -> the original label (converted later by normalise_labels)
+# ======================================================================
 def load_dataset(path: str) -> pd.DataFrame:
-    """Load a CSV file of labelled news articles and return a clean table.
-
-    The CSV must have:
-        - a 'label' column (REAL/FAKE, real/fake, or 1/0), and
-        - a 'title' column and/or a 'text' column.
-
-    Column names are matched without caring about capital letters, so
-    'Title', 'TEXT' and 'Label' also work. This lets the same code read the
-    project's sample data AND public datasets such as WELFake or ISOT.
-
-    Returns a table with two columns:
-        content -> title + text, cleaned
-        label   -> the original label (converted later by normalise_labels)
-    """
     df = pd.read_csv(path)
 
     # Map lowercase column names to the real names, e.g. {"title": "Title"}
@@ -86,16 +92,27 @@ def load_dataset(path: str) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+# ======================================================================
+# FUNCTION: normalise_labels(series, label_one_is)
+# ----------------------------------------------------------------------
+# Convert any label style into the two words 'REAL' and 'FAKE'.
+#
+# Different datasets store labels differently:
+#     - "REAL"/"FAKE" or "real"/"fake"  (our sample data)
+#     - "true"/"false"
+#     - 1/0  (WELFake uses 1 = fake; some datasets use 1 = real)
+#
+# label_one_is tells us what "1" means in your dataset ("fake" or "real").
+# ======================================================================
 def normalise_labels(series: pd.Series, label_one_is: str = "fake") -> pd.Series:
-    """Convert any label style into the two words 'REAL' and 'FAKE'.
-
-    Different datasets store labels differently:
-        - "REAL"/"FAKE" or "real"/"fake"  (our sample data)
-        - "true"/"false"
-        - 1/0  (WELFake uses 1 = fake; some datasets use 1 = real)
-
-    label_one_is tells us what "1" means in your dataset ("fake" or "real").
-    """
+    # ======================================================================
+    # FUNCTION: conv(v)   (helper used only inside normalise_labels)
+    # ----------------------------------------------------------------------
+    # Converts ONE label value into "REAL" or "FAKE".
+    # Input : v -> a single label, e.g. "real", "FAKE", "true", 1 or 0
+    # Output: "REAL" or "FAKE"
+    # Raises an error for anything it doesn't recognise, so bad data is caught early.
+    # ======================================================================
     def conv(v):
         s = str(v).strip().lower()
         if s in ("real", "true"):

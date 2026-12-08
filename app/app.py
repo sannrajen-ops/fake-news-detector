@@ -34,13 +34,16 @@ EXAMPLES = [
 ]
 
 
+# ======================================================================
+# FUNCTION: index()
+# ----------------------------------------------------------------------
+# The main web page.
+#
+# GET  -> show the empty form.
+# POST -> the user clicked "Check this news": run the model and show the result.
+# ======================================================================
 @app.route("/", methods=["GET", "POST"])
 def index():
-    """The main web page.
-
-    GET  -> show the empty form.
-    POST -> the user clicked "Check this news": run the model and show the result.
-    """
     text, result, error = "", None, None
     if request.method == "POST":
         text = request.form.get("text", "")   # the text typed into the box
@@ -52,12 +55,15 @@ def index():
     return render_template("index.html", text=text, result=result, error=error, examples=EXAMPLES)
 
 
+# ======================================================================
+# FUNCTION: api_predict()
+# ----------------------------------------------------------------------
+# JSON API so other programs can use the model.
+#
+# Returns status 200 with the result, or 400 if no text was sent.
+# ======================================================================
 @app.post("/api/predict")
 def api_predict():
-    """JSON API so other programs can use the model.
-
-    Returns status 200 with the result, or 400 if no text was sent.
-    """
     data = request.get_json(silent=True) or {}   # {} if the request had no valid JSON
     try:
         return jsonify(predict(data.get("text", "")))
