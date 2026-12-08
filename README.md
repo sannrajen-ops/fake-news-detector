@@ -2,6 +2,8 @@
 
 **MBA Capstone Project · Artificial Intelligence & Business Analytics**
 
+**Submitted by:** N.R. Sanjana · Reg. No. 122501025 · Saveetha School of Management
+
 🔗 Repo: https://github.com/sannrajen-ops/fake-news-detector
 
 A working machine-learning model that reads a news headline or article and estimates whether it is **real or fake**. It also explains *which words* drove the decision. It ships with a web app and a JSON API, so a newsroom, a brand-safety team or a fact-checking desk could plug it into its workflow.
